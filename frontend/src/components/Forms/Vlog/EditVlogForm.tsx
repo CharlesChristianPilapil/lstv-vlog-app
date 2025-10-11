@@ -11,6 +11,7 @@ import { useNavigate } from "react-router";
 import type { IVlog } from "@/utils/types/vlog.type";
 import no_thumbnail from "@/assets/no-thumbnail.svg";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 const vlogSchema = z.object({
     title: z
@@ -44,9 +45,11 @@ const EditVlogForm = (
 
     const onSubmit = async (data: z.infer<typeof vlogSchema>) => {
         try {
+            toast.success("Vlog updated.");
             await postMutation(data).unwrap();
             navigate("/home");
         } catch (error) {
+            toast.error("Failed to update Vlog.");
             console.error(error);
         }
     };
@@ -78,7 +81,9 @@ const EditVlogForm = (
                                 hideMessage
                                 onChange={(e) => {
                                     setThumb(e);
-                                    form.setValue("thumbnail", e);
+                                    form.setValue("thumbnail", e, {
+                                        shouldDirty: true,
+                                    });
                                 }}
                             />
                         </div>

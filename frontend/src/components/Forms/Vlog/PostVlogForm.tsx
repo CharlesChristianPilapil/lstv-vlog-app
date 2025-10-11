@@ -65,7 +65,9 @@ const PostVlogForm = () => {
                 />
                 <ImageUploader
                     label="Thumbnail"
-                    onChange={(e) => form.setValue("thumbnail", e)}
+                    onChange={(e) =>
+                        form.setValue("thumbnail", e, { shouldDirty: true })
+                    }
                 />
                 <FormField
                     control={form.control}
@@ -85,9 +87,19 @@ const PostVlogForm = () => {
                         </FormItem>
                     )}
                 />
-                <Button type="submit" disabled={isLoading}>
-                    Add post
-                </Button>
+                <div className="flex items-center justify-end gap-4">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={isLoading}
+                        onClick={() => navigate(`/home`)}
+                    >
+                        Cancel
+                    </Button>
+                    <Button type="submit" disabled={isLoading}>
+                        Add post
+                    </Button>
+                </div>
             </form>
         </Form>
     );
