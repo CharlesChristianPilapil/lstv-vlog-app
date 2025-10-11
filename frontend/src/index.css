@@ -175,3 +175,7 @@
         padding-left: 10px;
     } */
 }
+
+button {
+    cursor: pointer;
+}

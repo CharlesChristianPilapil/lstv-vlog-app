@@ -25,13 +25,25 @@ export default passport.use(
         { usernameField: 'email', passwordField: 'password' },
         async (email, password, done) => {
             try {
+                let errors: Record<string, string> = {};
+
                 const user = await User.findOne({ where: { email } });
-                if (!user) throw new Error('User not found.');
 
-                const isMatch = comparePassword(password, user.password);
-                if (!isMatch) throw new Error('Invalid password.');
+                if (!user) {
+                    errors.email = 'Invalid email';
+                } else {
+                    const isMatch = comparePassword(password, user.password);
+                    if (!isMatch) errors.password = 'Invalid password';
+                }
 
-                const plainUser = user.get({ plain: true });
+                if (Object.keys(errors).length > 0) {
+                    return done(null, false, {
+                        message: 'Validation error',
+                        errors,
+                    } as any);
+                }
+
+                const plainUser = user!.get({ plain: true });
                 delete plainUser.password;
 
                 done(null, plainUser);

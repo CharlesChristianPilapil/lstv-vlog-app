@@ -14,11 +14,24 @@ import { verifyToken } from '../middlewares/auth.middleware';
 const router = express.Router();
 
 router.post('/register', validate(registerSchema), handleRegister);
-router.post(
-    '/login',
-    passport.authenticate('local', { session: false }),
-    handleLogin,
+router.post('/login', (req, res, next) =>
+    passport.authenticate(
+        'local',
+        { session: false },
+        (err: any, user: any, info: any) => {
+            if (err) return next(err);
+            if (!user) {
+                return res.status(401).json({
+                    ...info,
+                    success: false,
+                });
+            }
+            req.user = user;
+            return handleLogin(req, res, next);
+        },
+    )(req, res, next),
 );
+
 router.post('/logout', handleLogout);
 
 router.get('/status', verifyToken, sessionStatus);

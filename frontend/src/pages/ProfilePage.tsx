@@ -65,7 +65,7 @@ const ProfilePage = () => {
                 </div>
                 {data?.totalPages && data?.totalPages > 1 && (
                     <Pagination
-                        page={page}
+                        page={data.currentPage || page}
                         handlePageChange={handlePageChange}
                         totalPages={data.totalPages}
                     />

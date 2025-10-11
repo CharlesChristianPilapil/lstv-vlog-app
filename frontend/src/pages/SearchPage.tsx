@@ -19,7 +19,7 @@ const SearchPage = () => {
     const query = searchParams.get("q")?.trim() || undefined;
     const page = Number(searchParams.get("page")) || 1;
 
-    const { data } = useVlogListQuery({ query: query! });
+    const { data } = useVlogListQuery({ query: query!, page });
 
     const handlePageChange = (newPage: number) => {
         const currentQuery = searchParams.get("q") || "";
@@ -73,7 +73,7 @@ const SearchPage = () => {
 
             {data?.totalPages && data?.totalPages > 1 && (
                 <Pagination
-                    page={page}
+                    page={data.currentPage || page}
                     handlePageChange={handlePageChange}
                     totalPages={data.totalPages}
                 />

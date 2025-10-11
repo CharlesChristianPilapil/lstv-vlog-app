@@ -55,15 +55,17 @@ const RegisterForm = () => {
                 email: string;
             }>;
             const errors = typesError.data?.errors;
-            if (errors) {
-                toast.error("Validation error", { id: toastId });
-                setFormErrors({
-                    setError: form.setError,
-                    errors,
-                });
+
+            if (!errors) {
+                toast.error("Validation failed.", { id: toastId });
                 return;
             }
-            toast.error("Registration failed.", { id: toastId });
+
+            toast.error("Validation error", { id: toastId });
+            setFormErrors({
+                setError: form.setError,
+                errors,
+            });
         }
     };
 
