@@ -29,7 +29,7 @@ export default passport.use(
                 if (!user) throw new Error('User not found.');
 
                 const isMatch = comparePassword(password, user.password);
-                if (!isMatch) throw new Error('Bad credentials');
+                if (!isMatch) throw new Error('Invalid password.');
 
                 const plainUser = user.get({ plain: true });
                 delete plainUser.password;

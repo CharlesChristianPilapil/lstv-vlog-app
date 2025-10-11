@@ -10,6 +10,7 @@ import { useLoginMutation } from "@/services/AuthService";
 import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "@/slices/authSlice";
+import type { CatchErrorType } from "@/utils/types/error.type";
 
 const formSchema = z.object({
     email: z.email().nonempty("Email is required."),
@@ -38,8 +39,17 @@ const LoginForm = () => {
             dispatch(setCredentials(res.user));
             navigate("/home");
         } catch (error) {
-            toast.error("Login failed.", { id: toastId });
             console.error(error);
+            const err = error as CatchErrorType<undefined>;
+            if (err.data) {
+                toast.error(err.data.message || "Login failed.", {
+                    id: toastId,
+                });
+            } else {
+                toast.error("Login failed.", {
+                    id: toastId,
+                });
+            }
         }
     };
 
