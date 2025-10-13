@@ -1,3 +1,4 @@
+import type { IResponse } from "@/utils/types/res.type";
 import { api } from "./BaseApiService";
 
 interface User {
@@ -8,13 +9,16 @@ interface User {
 
 export interface Comment {
     id: number;
+    userId: number;
+    parentId: number | null;
     content: string;
     createdAt: string;
     updatedAt: string;
-    parentId: number | null;
     author: User;
     replies: Array<Comment>;
 }
+
+type ICOmmentCrudResponse = Omit<Comment, "author" | "replies">;
 
 export const commentService = api.injectEndpoints({
     endpoints: (builder) => ({
@@ -26,7 +30,7 @@ export const commentService = api.injectEndpoints({
             providesTags: ["commentList"],
         }),
         postComment: builder.mutation<
-            { success: boolean; message: string; results: Comment },
+            IResponse<ICOmmentCrudResponse>,
             { vlogId: number; parentId: number | null; content: string }
         >({
             query: ({ vlogId, ...data }) => ({
@@ -47,7 +51,7 @@ export const commentService = api.injectEndpoints({
             invalidatesTags: ["commentList"],
         }),
         editComment: builder.mutation<
-            Record<string, unknown>,
+            IResponse<ICOmmentCrudResponse>,
             {
                 id: number;
                 content: string;

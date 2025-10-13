@@ -11,13 +11,14 @@ import {
     DialogContent,
     DialogDescription,
     DialogFooter,
+    DialogHeader,
     DialogTitle,
     DialogTrigger,
 } from "../ui/dialog";
 import * as z from "zod";
 import { Form } from "../ui/form";
-import InputField from "../InputField";
 import toast from "react-hot-toast";
+import TextAreaField from "../TextAreaField";
 
 const formSchema = z.object({
     content: z
@@ -33,7 +34,7 @@ const PostReply = (comment: Comment) => {
     const [dialog, setDialog] = useState<boolean>(false);
 
     const [postMutation, { isLoading }] = usePostCommentMutation();
-    const postCommentForm = useForm<z.infer<typeof formSchema>>({
+    const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             content: "",
@@ -61,7 +62,7 @@ const PostReply = (comment: Comment) => {
             open={dialog}
             onOpenChange={(e) => {
                 if (isLoading) return;
-                postCommentForm.reset();
+                form.reset();
                 setDialog(e);
             }}
         >
@@ -70,17 +71,25 @@ const PostReply = (comment: Comment) => {
                     Reply
                 </Button>
             </DialogTrigger>
-            <DialogContent>
-                <DialogTitle>Reply to {comment.author.username}</DialogTitle>
-                <DialogDescription>Write your reply below.</DialogDescription>
-                <Form {...postCommentForm}>
+            <DialogContent className="max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>
+                        Reply to {comment.author.username}
+                    </DialogTitle>
+                    <DialogDescription>
+                        Write your reply below.
+                    </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
                     <form
-                        onSubmit={postCommentForm.handleSubmit(onPost)}
+                        onSubmit={form.handleSubmit(onPost)}
                         className="space-y-5"
                     >
-                        <InputField
-                            name="content"
+                        <TextAreaField
+                            label="Reply"
                             placeholder="Write a reply"
+                            {...form.register("content")}
+                            error={form.formState.errors.content?.message}
                         />
                         <DialogFooter>
                             <DialogClose asChild>

@@ -134,18 +134,18 @@ const VlogPage = () => {
                             {data?.author.username}
                         </Link>
                     </div>
-                    <p className="text-sm"> {formatDate(data?.createdAt)} </p>
+                    <p className="text-sm">{formatDate(data?.createdAt)}</p>
                     <img
                         src={data?.thumbnail || no_thumbnail}
                         alt="vlog thumbnail"
-                        className="rounded-md w-full aspect-video object-cover"
+                        className="thumbnail-img"
                     />
-                    <p> {data?.description} </p>
+                    <p className="whitespace-pre-line"> {data?.description} </p>
                 </div>
                 <Separator className="my-10" />
                 <div className="prose max-w-full">
                     <div
-                        className="rich-content"
+                        className="rich-content whitespace-pre-line"
                         dangerouslySetInnerHTML={{ __html: clean }}
                     />
                 </div>

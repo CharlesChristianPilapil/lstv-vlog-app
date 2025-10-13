@@ -6,6 +6,8 @@ import EditComment from "./EditComment";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/store";
 import no_avatar from "@/assets/no-avatar.jpg";
+import { useEffect, useRef, useState } from "react";
+import clsx from "clsx";
 
 interface CommentProps {
     comment: Comment;
@@ -15,7 +17,20 @@ interface CommentProps {
 const CommentItem = ({ comment, level = 0 }: CommentProps) => {
     const userInfo = useSelector((state: RootState) => state.auth.userInfo);
 
+    const ref = useRef<HTMLParagraphElement>(null);
+    const [lineCount, setLineCount] = useState(0);
+    const [viewMore, setViewMore] = useState<boolean>(false);
+
     const indent = 40;
+
+    useEffect(() => {
+        if (ref.current) {
+            const el = ref.current;
+            const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+            const lines = Math.round(el.clientHeight / lineHeight);
+            setLineCount(lines);
+        }
+    }, [comment.content]);
 
     return (
         <div
@@ -49,7 +64,23 @@ const CommentItem = ({ comment, level = 0 }: CommentProps) => {
                     </div>
                 )}
             </div>
-            <p className="ml-10">{comment.content}</p>
+            <p
+                ref={ref}
+                className={clsx(
+                    "ml-10 whitespace-pre-wrap",
+                    !viewMore && lineCount > 5 && "line-clamp-4"
+                )}
+            >
+                {comment.content}{" "}
+            </p>
+            {lineCount > 5 && (
+                <button
+                    className="ml-10 underline block mb-4 font-semibold text-sm mt-2"
+                    onClick={() => setViewMore((prev) => !prev)}
+                >
+                    {viewMore ? "Collapse" : "View More"}
+                </button>
+            )}
             <PostReply {...comment} />
             {comment.replies.map((reply) => (
                 <CommentItem key={reply.id} comment={reply} level={level + 1} />
