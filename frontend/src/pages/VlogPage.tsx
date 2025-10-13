@@ -28,7 +28,7 @@ import toast from "react-hot-toast";
 import CommentSection from "@/components/Comment/CommentSection";
 
 const VlogPage = () => {
-    const userInfo = useSelector((state: RootState) => state.auth.userInfo);
+    const userInfo = useSelector((state: RootState) => state?.auth.userInfo);
 
     const { id } = useParams();
     const navigate = useNavigate();
@@ -74,14 +74,23 @@ const VlogPage = () => {
                 <div className="space-y-4 mt-10 md:mt-20">
                     {userInfo?.id === data?.author.id && (
                         <div className="flex gap-4 justify-end">
-                            <Link to={`/vlog/${data?.id}/edit`}>
-                                <SquarePen />
-                            </Link>
+                            <Button
+                                asChild
+                                size={"icon-sm"}
+                                variant={"default"}
+                            >
+                                <Link to={`/vlog/${data?.id}/edit`}>
+                                    <SquarePen />
+                                </Link>
+                            </Button>
                             <Dialog>
                                 <DialogTrigger asChild>
-                                    <button className="text-red-600 cursor-pointer">
+                                    <Button
+                                        size="icon-sm"
+                                        variant={"destructive"}
+                                    >
                                         <Trash />
-                                    </button>
+                                    </Button>
                                 </DialogTrigger>
                                 <DialogContent>
                                     <DialogTitle> Remove Vlog </DialogTitle>

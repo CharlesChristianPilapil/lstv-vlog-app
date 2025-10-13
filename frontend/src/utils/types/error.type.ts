@@ -3,6 +3,6 @@ export type CatchErrorType<T = undefined> = {
     data?: {
         success: boolean;
         message: string;
-        errors?: T;
+        errors?: T | Record<string, string>;
     };
 };

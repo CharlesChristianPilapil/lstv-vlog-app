@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "@/slices/authSlice";
 import type { CatchErrorType } from "@/utils/types/error.type";
+import { setFormErrors } from "@/utils/setFormErrors";
 
 const formSchema = z.object({
     email: z.email().nonempty("Email is required."),
@@ -40,16 +41,22 @@ const LoginForm = () => {
             navigate("/home");
         } catch (error) {
             console.error(error);
-            const err = error as CatchErrorType<undefined>;
-            if (err.data) {
-                toast.error(err.data.message || "Login failed.", {
-                    id: toastId,
-                });
-            } else {
-                toast.error("Login failed.", {
-                    id: toastId,
-                });
+            const typesError = error as CatchErrorType<{
+                email: string;
+                password: string;
+            }>;
+            const errors = typesError.data?.errors;
+
+            if (!errors) {
+                toast.error("Registration failed.", { id: toastId });
+                return;
             }
+
+            toast.error("Validation error", { id: toastId });
+            setFormErrors({
+                setError: form.setError,
+                errors,
+            });
         }
     };
 

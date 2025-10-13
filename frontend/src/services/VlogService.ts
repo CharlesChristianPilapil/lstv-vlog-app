@@ -6,7 +6,7 @@ interface IVlogList {
     message: string;
     currentPage: number;
     hasNextPage: false;
-    totalCoung: number;
+    totalCount: number;
     totalPages: number;
     results: IVlog[];
 }
