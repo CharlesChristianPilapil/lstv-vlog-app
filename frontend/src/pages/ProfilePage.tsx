@@ -38,10 +38,7 @@ const ProfilePage = () => {
             </div>
             <div className="container-lg pb-20">
                 <div className="flex items-center flex-col">
-                    <Avatar
-                        className="-mt-[60px]"
-                        style={{ height: "120px", width: "120px" }}
-                    >
+                    <Avatar className="-mt-[60px] h-[120px] w-[120px] border shadow">
                         <AvatarImage
                             src={userDetails?.data.avatar || no_avatar}
                             alt="user avatar"
@@ -50,7 +47,7 @@ const ProfilePage = () => {
                     </Avatar>
                     <h1> {userDetails?.data?.username} </h1>
                     <p> joined: {formatDate(userDetails?.data.createdAt)} </p>
-                    <p className="max-w-[680px] text-center mt-4 text-slate-600">
+                    <p className="max-w-[680px] text-center mt-4 text-slate-600 whitespace-pre-line">
                         {userDetails?.data.bio}
                     </p>
                 </div>

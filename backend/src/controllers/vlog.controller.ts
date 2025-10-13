@@ -206,7 +206,7 @@ export const handleEditVlog = async (
 
         vlog.title = title || vlog.title;
         vlog.description = description || vlog.description;
-        vlog.thumbnail = thumbnail || vlog.thumbnail;
+        vlog.thumbnail = thumbnail || null;
         vlog.content = content || vlog.content;
 
         await vlog.save();

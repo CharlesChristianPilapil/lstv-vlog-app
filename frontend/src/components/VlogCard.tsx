@@ -39,7 +39,7 @@ const VlogCard = (props: IVlog) => {
                     <img
                         src={props.thumbnail || no_img}
                         alt="Vlog thumbnail"
-                        className="min-w-0 sm:max-w-[180px] rounded-sm aspect-video object-cover"
+                        className="min-w-0 sm:max-w-[180px] rounded-sm aspect-video object-cover shadow"
                     />
                 </div>
                 <p className="text-slate-400">

@@ -26,6 +26,7 @@ export const vlogService = api.injectEndpoints({
             { id: number }
         >({
             query: ({ id }) => `/vlog/view/${id}`,
+            providesTags: ["vlogDetails"],
         }),
         postVlog: builder.mutation<
             { success: boolean; message: string; data: IVlog },
@@ -58,7 +59,7 @@ export const vlogService = api.injectEndpoints({
                 method: "PUT",
                 body: data,
             }),
-            invalidatesTags: ["vlogList"],
+            invalidatesTags: ["vlogList", "vlogDetails"],
         }),
         deleteVlog: builder.mutation<Record<string, unknown>, { id: number }>({
             query: ({ id }) => ({

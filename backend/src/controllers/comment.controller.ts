@@ -26,7 +26,6 @@ export const handleCommentList = async (
     next: NextFunction,
 ) => {
     const { vlogId } = req.params;
-    // const user = req.user as SafeUser;
 
     try {
         const commentsFlat = await Comment.findAll({
@@ -90,7 +89,7 @@ export const handlePostComment = async (
     res.status(201).json({
         success: true,
         message: 'Comment posted',
-        comment: plainComment,
+        data: plainComment,
     });
 
     try {
@@ -124,7 +123,7 @@ export const handleDeleteComment = async (
         return res.status(200).json({
             success: true,
             message: 'Comment deleted successfully',
-            comment: plainComment,
+            data: plainComment,
         });
     } catch (error) {
         console.error(error);
@@ -158,7 +157,7 @@ export const handleEditComment = async (
         return res.status(200).json({
             success: true,
             message: 'Comment updated successfully',
-            comment: plainComment,
+            data: plainComment,
         });
     } catch (error) {
         console.error(error);

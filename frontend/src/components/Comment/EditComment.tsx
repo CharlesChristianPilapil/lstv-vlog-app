@@ -7,23 +7,26 @@ import {
     DialogDescription,
     DialogFooter,
     DialogHeader,
+    DialogTitle,
     DialogTrigger,
 } from "../ui/dialog";
-import { Label } from "../ui/label";
-import { Textarea } from "../ui/textarea";
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEditCommentMutation } from "@/services/CommentService";
 import toast from "react-hot-toast";
 import { useState } from "react";
+import TextAreaField from "../TextAreaField";
 
 const formSchema = z.object({
     id: z.number(),
     content: z
         .string()
         .nonempty("Content is required")
-        .max(1000, "Cannot exceed 1000 characters"),
+        .max(1000, "Cannot exceed 1000 characters")
+        .refine((val) => !/^\s*$/.test(val), {
+            message: "Content is required.",
+        }),
 });
 
 const EditComment = ({ content, id }: { content: string; id: number }) => {
@@ -32,6 +35,8 @@ const EditComment = ({ content, id }: { content: string; id: number }) => {
 
     const editForm = useForm({
         resolver: zodResolver(formSchema),
+        mode: "onSubmit",
+        reValidateMode: "onSubmit",
         defaultValues: {
             id: id,
             content: content,
@@ -39,14 +44,15 @@ const EditComment = ({ content, id }: { content: string; id: number }) => {
     });
 
     const onSubmit = async (data: z.infer<typeof formSchema>) => {
+        const toastId = toast.loading("Saving your changes...");
         try {
-            await editMutation(data).unwrap();
-            editForm.reset();
+            const res = await editMutation(data).unwrap();
             setDialog(false);
-            toast.success("Comment updated.");
+            editForm.reset({ id, content: res.data.content });
+            toast.success("comment updated successfully.", { id: toastId });
         } catch (error) {
             console.error(error);
-            toast.error("Failed to update comment.");
+            toast.error("Failed to update comment.", { id: toastId });
         }
     };
 
@@ -64,21 +70,22 @@ const EditComment = ({ content, id }: { content: string; id: number }) => {
                     <PenSquare />
                 </Button>
             </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>Edit comment</DialogHeader>
-                <DialogDescription> {content} </DialogDescription>
+            <DialogContent className="max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>Edit comment</DialogTitle>
+                    <DialogDescription className="whitespace-pre-wrap line-clamp-5">
+                        {content}
+                    </DialogDescription>
+                </DialogHeader>
                 <form
                     onSubmit={editForm.handleSubmit(onSubmit)}
                     className="space-y-4"
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="content">New Comment</Label>
-                        <Textarea
-                            id="content"
-                            className="min-h-[120px]"
-                            {...editForm.register("content")}
-                        />
-                    </div>
+                    <TextAreaField
+                        label="New comment"
+                        {...editForm.register("content")}
+                        error={editForm.formState.errors.content?.message}
+                    />
                     <DialogFooter>
                         <DialogClose asChild>
                             <Button type="button" variant="outline">

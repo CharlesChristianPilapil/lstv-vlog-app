@@ -5,19 +5,21 @@ import {
 import { useParams } from "react-router";
 import CommentItem from "./CommentItem";
 import { Separator } from "../ui/separator";
-import { Textarea } from "../ui/textarea";
-import { Label } from "../ui/label";
 import { Button } from "../ui/button";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
+import TextAreaField from "../TextAreaField";
 
 const formSchema = z.object({
     content: z
         .string()
         .nonempty("Content is required.")
-        .max(1000, "Cannot exceed 1000 characters."),
+        .max(1000, "Cannot exceed 1000 characters.")
+        .refine((val) => !/^\s*$/.test(val), {
+            message: "Content is required.",
+        }),
     vlogId: z.number(),
     parentId: z.number().nullable(),
 });
@@ -33,8 +35,12 @@ const CommentSection = () => {
 
     const [postMutation] = usePostCommentMutation();
 
-    const postComment = useForm<z.infer<typeof formSchema>>({
+    const {
+        formState: { errors, isDirty },
+        ...postComment
+    } = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
+        reValidateMode: "onSubmit",
         defaultValues: {
             vlogId: Number(vlogId),
             content: "",
@@ -62,28 +68,23 @@ const CommentSection = () => {
                 onSubmit={postComment.handleSubmit(onSubmit)}
                 className="space-y-4"
             >
-                <div className="space-y-2">
-                    <Label htmlFor="content">Post Comment</Label>
-                    <Textarea
-                        id="content"
-                        {...postComment.register("content")}
-                        placeholder="Post a comment"
-                        className="min-h-24"
-                    />
-                </div>
+                <TextAreaField
+                    label="Post Comment"
+                    {...postComment.register("content")}
+                    error={errors.content?.message}
+                    placeholder="Post a comment"
+                    className="min-h-24"
+                />
                 <div className="flex justify-end gap-4">
                     <Button
                         type="button"
                         variant="outline"
-                        disabled={!postComment.formState.isDirty}
+                        disabled={!isDirty}
                         onClick={() => postComment.reset()}
                     >
                         Cancel
                     </Button>
-                    <Button
-                        type="submit"
-                        disabled={!postComment.formState.isDirty}
-                    >
+                    <Button type="submit" disabled={!isDirty}>
                         Post
                     </Button>
                 </div>

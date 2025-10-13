@@ -14,9 +14,19 @@ cd backend
 npm install
 npm run dev   # or node index.js / nodemon
 
+#backend/ .env
+PORT=<your_port>
+NODE_ENV=development
+ACCESS_TOKEN_SECRET=<access_token_secret_key>
+REFRESH_TOKEN_SECRET=<refresh_token_secret_key>
+
 cd frontend
 npm install
 npm run dev
+
+# frontend/ .env
+VITE_UPLOAD_PRESET=<your_cloudinary_preset>
+VITE_CLOUD_NAME=<your_cloudinary_username>
 
 cd frontend
 npm run build   # builds frontend into dist/
@@ -33,4 +43,11 @@ app.use(cors({
     ],
     credentials: true,
 }));
+
+# Uncomment if error exist on installation
+# tsconfig.app.json
+{
+    // "ignoreDeprecations": "6.0",
+    // "baseUrl": ".",
+}
 ```
