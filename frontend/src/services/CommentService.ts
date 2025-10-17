@@ -1,4 +1,4 @@
-import type { IResponse } from "@/utils/types/res.type";
+import type { IApiResponse } from "@/utils/types/res.type";
 import { api } from "./BaseApiService";
 
 interface User {
@@ -30,7 +30,7 @@ export const commentService = api.injectEndpoints({
             providesTags: ["commentList"],
         }),
         postComment: builder.mutation<
-            IResponse<ICOmmentCrudResponse>,
+            IApiResponse<ICOmmentCrudResponse>,
             { vlogId: number; parentId: number | null; content: string }
         >({
             query: ({ vlogId, ...data }) => ({
@@ -51,7 +51,7 @@ export const commentService = api.injectEndpoints({
             invalidatesTags: ["commentList"],
         }),
         editComment: builder.mutation<
-            IResponse<ICOmmentCrudResponse>,
+            IApiResponse<ICOmmentCrudResponse>,
             {
                 id: number;
                 content: string;

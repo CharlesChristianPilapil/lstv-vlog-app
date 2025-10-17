@@ -1,11 +1,10 @@
-import type { RootState } from "@/store";
-import { useSelector } from "react-redux";
+import useAuth from "@/hooks/useAuth";
 import { Navigate, Outlet } from "react-router";
 
 const ProtectedRoutes = () => {
-    const user = useSelector((state: RootState) => state.auth.userInfo);
+    const { isAuthenticated } = useAuth();
 
-    return user ? <Outlet /> : <Navigate to="/login" />;
+    return isAuthenticated ? <Outlet /> : <Navigate to="/login" />;
 };
 
 export default ProtectedRoutes;

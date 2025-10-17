@@ -2,10 +2,8 @@ import {
     useUpdateUserMutation,
     useUserDetailsQuery,
 } from "@/services/UserService";
-import type { RootState } from "@/store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useDispatch, useSelector } from "react-redux";
 import stock_bg from "@/assets/stock_bg.jpeg";
 import no_avatar from "@/assets/no-avatar.jpg";
 import * as z from "zod";
@@ -18,26 +16,37 @@ import { Separator } from "@/components/ui/separator";
 import type { CatchErrorType } from "@/utils/types/error.type";
 import toast from "react-hot-toast";
 import { setFormErrors } from "@/utils/setFormErrors";
-import { setCredentials } from "@/slices/authSlice";
 import { useNavigate } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDate } from "@/utils/formatDate";
 import TextAreaField from "@/components/TextAreaField";
+import useAuth from "@/hooks/useAuth";
 
 const formSchema = z.object({
     username: z
         .string()
         .nonempty("Username is required")
         .max(15, "Cannot exceed 15 characters"),
-    bio: z.string().max(10000, "Cannot exceed 200 characters"),
+    bio: z
+        .string()
+        .max(10000, "Cannot exceed 200 characters")
+        .refine(
+            (val) => {
+                if (!val) return true;
+                const cleaned = val.replace(/<br\s*\/?>|\n|\r|\s+/g, "");
+                return cleaned.length > 0;
+            },
+            {
+                message: "Content cannot contain only line breaks.",
+            }
+        ),
     cover: z.string(),
     avatar: z.string(),
 });
 
 const UpdateProfileForm = () => {
     const navigate = useNavigate();
-    const userInfo = useSelector((state: RootState) => state.auth.userInfo);
-    const dispatch = useDispatch();
+    const { userInfo, login } = useAuth();
 
     const { data: user, refetch } = useUserDetailsQuery({
         id: Number(userInfo?.id),
@@ -49,11 +58,13 @@ const UpdateProfileForm = () => {
         resolver: zodResolver(formSchema),
         defaultValues: {
             username: user?.data?.username || userInfo?.username,
-            bio: (user?.data?.bio || userInfo?.bio) as string | undefined,
+            bio: (user?.data?.bio || userInfo?.bio || "") as string | undefined,
             cover: user?.data.cover,
             avatar: user?.data.avatar,
         },
     });
+
+    console.log(form.getValues());
 
     useEffect(() => {
         if (user?.data) {
@@ -72,7 +83,7 @@ const UpdateProfileForm = () => {
             toast.success("Profile updated.", { id: toastId });
             refetch();
             navigate(`/profile/${res.data.id}`);
-            dispatch(setCredentials(res.data));
+            login(res.data);
         } catch (error) {
             const typesError = error as CatchErrorType<{
                 username: string;

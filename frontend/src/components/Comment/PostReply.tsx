@@ -24,7 +24,10 @@ const formSchema = z.object({
     content: z
         .string()
         .nonempty("Comment is required")
-        .max(1000, "Cannot exceed 1000 characterd"),
+        .max(1000, "Cannot exceed 1000 characterd")
+        .refine((val) => !/^\s*$/.test(val), {
+            message: "Content cannot contain only line breaks.",
+        }),
     parentId: z.number().nullable(),
 });
 
@@ -97,7 +100,12 @@ const PostReply = (comment: Comment) => {
                                     Cancel
                                 </Button>
                             </DialogClose>
-                            <Button type="submit">Post</Button>
+                            <Button
+                                type="submit"
+                                disabled={!form.formState.isDirty}
+                            >
+                                Post
+                            </Button>
                         </DialogFooter>
                     </form>
                 </Form>

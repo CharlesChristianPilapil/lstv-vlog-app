@@ -1,4 +1,4 @@
-export interface IResponse<T> {
+export interface IApiResponse<T> {
     success: boolean;
     message: string;
     data: T;

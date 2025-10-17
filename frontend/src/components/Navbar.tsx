@@ -1,18 +1,15 @@
 import { Link, useNavigate } from "react-router";
-
 import { CiSearch } from "react-icons/ci";
 import { BsPencilSquare } from "react-icons/bs";
-
 import { InputGroup, InputGroupAddon, InputGroupInput } from "./ui/input-group";
 import { Button } from "./ui/button";
 import type { FormEvent } from "react";
-import { useSelector } from "react-redux";
-import type { RootState } from "@/store";
 import NavAvatar from "./NavAvatar";
+import useAuth from "@/hooks/useAuth";
 
 const Navbar = () => {
     const navigate = useNavigate();
-    const userInfo = useSelector((state: RootState) => state.auth.userInfo);
+    const { isAuthenticated } = useAuth();
 
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -32,7 +29,7 @@ const Navbar = () => {
     return (
         <nav className="border-b border-b-slate-300">
             <div className="py-4 md:h-[80px]">
-                {!userInfo && (
+                {!isAuthenticated && (
                     <div className="pb-2 mb-2 container-default border-b border-b-slate-300 md:hidden flex items-center justify-between">
                         <p className="text-xs">Join Now!</p>
                         <div className="flex items-center gap-4">
@@ -52,7 +49,7 @@ const Navbar = () => {
                 )}
                 <div className="container-default flex items-center justify-between h-full">
                     <div className="flex gap-4 items-center">
-                        <Link to={userInfo ? "/home" : "/"}>
+                        <Link to={isAuthenticated ? "/home" : "/"}>
                             <h2 className="font-logo text-xl md:text-3xl">
                                 VlogIpsum
                             </h2>
@@ -77,7 +74,7 @@ const Navbar = () => {
                         <Link to="/search" className="sm:hidden">
                             <CiSearch className="text-2xl" />
                         </Link>
-                        {!userInfo && (
+                        {!isAuthenticated && (
                             <div className="flex items-center gap-4">
                                 <Button
                                     className="hidden md:block"

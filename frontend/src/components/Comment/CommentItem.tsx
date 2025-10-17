@@ -3,11 +3,10 @@ import { Link } from "react-router";
 import PostReply from "./PostReply";
 import RemoveComment from "./RemoveComment";
 import EditComment from "./EditComment";
-import { useSelector } from "react-redux";
-import type { RootState } from "@/store";
 import no_avatar from "@/assets/no-avatar.jpg";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
+import useAuth from "@/hooks/useAuth";
 
 interface CommentProps {
     comment: Comment;
@@ -15,7 +14,7 @@ interface CommentProps {
 }
 
 const CommentItem = ({ comment, level = 0 }: CommentProps) => {
-    const userInfo = useSelector((state: RootState) => state.auth.userInfo);
+    const { userInfo } = useAuth();
 
     const ref = useRef<HTMLParagraphElement>(null);
     const [lineCount, setLineCount] = useState(0);

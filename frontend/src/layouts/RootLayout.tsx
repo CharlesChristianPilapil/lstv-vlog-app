@@ -1,4 +1,4 @@
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import SuspenseLayout from "./SuspenseLayout";
 import Navbar from "@/components/Navbar";
 import Snackbar from "@/components/Snackbar";
@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { setCredentials } from "@/slices/authSlice";
 
 const RootLayout = () => {
+    const location = useLocation();
     const { data } = useStatusQuery();
     const dispatch = useDispatch();
 
@@ -16,6 +17,10 @@ const RootLayout = () => {
             dispatch(setCredentials(data.user));
         }
     }, [data, dispatch]);
+
+    useEffect(() => {
+        window.scrollTo({ top: 0 });
+    }, [location]);
 
     return (
         <>

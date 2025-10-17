@@ -1,3 +1,4 @@
+import type { IUser } from "@/utils/types/user.type";
 import { api } from "./BaseApiService";
 
 export const userService = api.injectEndpoints({
@@ -13,7 +14,7 @@ export const userService = api.injectEndpoints({
             query: ({ id }) => `/user/${id}`,
         }),
         updateUser: builder.mutation<
-            { success: boolean; message: string; data: Record<string, string> },
+            { success: boolean; message: string; data: IUser },
             {
                 username: string;
                 bio: string | null;

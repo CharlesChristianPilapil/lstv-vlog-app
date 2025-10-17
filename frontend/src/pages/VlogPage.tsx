@@ -9,8 +9,6 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { formatDate } from "@/utils/formatDate";
 import DOMPurify from "dompurify";
-import { useSelector } from "react-redux";
-import type { RootState } from "@/store";
 import { SquarePen, Trash } from "lucide-react";
 import {
     Dialog,
@@ -26,9 +24,10 @@ import {
 import { Button } from "@/components/ui/button";
 import toast from "react-hot-toast";
 import CommentSection from "@/components/Comment/CommentSection";
+import useAuth from "@/hooks/useAuth";
 
 const VlogPage = () => {
-    const userInfo = useSelector((state: RootState) => state?.auth.userInfo);
+    const { userInfo } = useAuth();
 
     const { id } = useParams();
     const navigate = useNavigate();
@@ -72,6 +71,12 @@ const VlogPage = () => {
         <main className="container-lg mb-10 md:mb-20">
             <div>
                 <div className="space-y-4 mt-10 md:mt-20">
+                    <Link
+                        to={"/home"}
+                        className="hover:underline block mb-10 w-fit"
+                    >
+                        Go back
+                    </Link>
                     {userInfo?.id === data?.author.id && (
                         <div className="flex gap-4 justify-end">
                             <Button

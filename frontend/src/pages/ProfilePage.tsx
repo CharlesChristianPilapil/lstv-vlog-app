@@ -29,12 +29,13 @@ const ProfilePage = () => {
 
     return (
         <main className="pb-10 md:pb-20">
-            <div className="h-[400px] bg-black">
+            <div className="aspect-video lg:aspect-auto lg:h-[400px] xl:h-[564px] bg-black relative">
                 <img
                     src={userDetails?.data?.cover || bg_img}
                     alt="user cover photo"
                     className="h-full w-full object-cover"
                 />
+                <div className="absolute top-0 left-0 w-full h-full bg-slate-950/50 backdrop-blur-sm" />
             </div>
             <div className="container-lg pb-20">
                 <div className="flex items-center flex-col">
@@ -71,4 +72,5 @@ const ProfilePage = () => {
         </main>
     );
 };
+
 export default ProfilePage;

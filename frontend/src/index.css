@@ -142,7 +142,7 @@
 }
 
 @utility container-lg {
-    @apply container md:max-w-[680px] mx-auto px-5 lg:px-1;
+    @apply container md:max-w-[680px] mx-auto px-5 lg:px-0;
 }
 
 @utility min-height-screen {

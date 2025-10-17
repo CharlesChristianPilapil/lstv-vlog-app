@@ -1,9 +1,8 @@
-import type { RootState } from "@/store";
-import { useSelector } from "react-redux";
+import useAuth from "@/hooks/useAuth";
 import { Link } from "react-router";
 
 const ErrorPage = () => {
-    const userInfo = useSelector((state: RootState) => state.auth.userInfo);
+    const { isAuthenticated } = useAuth();
 
     return (
         <main className="min-height-screen flex items-center flex-col justify-center gap-4">
@@ -11,7 +10,10 @@ const ErrorPage = () => {
                 404
             </h1>
             <p>Page not found</p>
-            <Link to={userInfo ? "/home" : "/"} className="hover:underline">
+            <Link
+                to={isAuthenticated ? "/home" : "/"}
+                className="hover:underline"
+            >
                 Go back
             </Link>
         </main>

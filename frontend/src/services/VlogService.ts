@@ -1,5 +1,7 @@
 import type { IVlog } from "@/utils/types/vlog.type";
 import { api } from "./BaseApiService";
+import * as z from "zod";
+import type { IApiResponse } from "@/utils/types/res.type";
 
 interface IVlogList {
     success: boolean;
@@ -11,6 +13,32 @@ interface IVlogList {
     results: IVlog[];
 }
 
+export const vlogSchema = z.object({
+    title: z
+        .string()
+        .nonempty("Title is required.")
+        .max(250, "Username cannot exceed 250 characters."),
+    description: z
+        .string()
+        .nonempty("Description is required.")
+        .max(1000, "Description cannot exceed 1000 characters."),
+    thumbnail: z.string().nullable(),
+    content: z
+        .string()
+        .nonempty("Content is required.")
+        .refine(
+            (val) => {
+                const stripped = val.replace(/<[^>]*>/g, "").trim();
+                return stripped.length > 0;
+            },
+            {
+                message: "Content cannot be empty.",
+            }
+        ),
+});
+
+export type vlogFormData = z.infer<typeof vlogSchema>;
+
 export const vlogService = api.injectEndpoints({
     endpoints: (builder) => ({
         vlogList: builder.query<
@@ -21,22 +49,11 @@ export const vlogService = api.injectEndpoints({
                 `/vlog?page=${page}&userId=${userId}&query=${query}`,
             providesTags: ["vlogList"],
         }),
-        vlogDetails: builder.query<
-            { success: boolean; message: string; data: IVlog },
-            { id: number }
-        >({
+        vlogDetails: builder.query<IApiResponse<IVlog>, { id: number }>({
             query: ({ id }) => `/vlog/view/${id}`,
             providesTags: ["vlogDetails"],
         }),
-        postVlog: builder.mutation<
-            { success: boolean; message: string; data: IVlog },
-            {
-                title: string;
-                description: string;
-                thumbnail?: string | null;
-                content: string;
-            }
-        >({
+        postVlog: builder.mutation<IApiResponse<IVlog>, vlogFormData>({
             query: (data) => ({
                 url: "/vlog",
                 method: "POST",
@@ -45,14 +62,8 @@ export const vlogService = api.injectEndpoints({
             invalidatesTags: ["vlogList"],
         }),
         editVlog: builder.mutation<
-            { success: boolean; message: string; data: IVlog },
-            {
-                id: number;
-                title: string;
-                description: string;
-                thumbnail?: string | null;
-                content: string;
-            }
+            IApiResponse<IVlog>,
+            vlogFormData & { id: number }
         >({
             query: ({ id, ...data }) => ({
                 url: `/vlog/edit/${id}`,
@@ -61,7 +72,7 @@ export const vlogService = api.injectEndpoints({
             }),
             invalidatesTags: ["vlogList", "vlogDetails"],
         }),
-        deleteVlog: builder.mutation<Record<string, unknown>, { id: number }>({
+        deleteVlog: builder.mutation<IApiResponse<IVlog>, { id: number }>({
             query: ({ id }) => ({
                 url: `/vlog/delete/${id}`,
                 method: "DELETE",

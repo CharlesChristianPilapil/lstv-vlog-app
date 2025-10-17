@@ -1,4 +1,3 @@
-import { useDispatch, useSelector } from "react-redux";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import {
     DropdownMenu,
@@ -8,16 +7,14 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import type { RootState } from "@/store";
 import noAvatar from "@/assets/no-avatar.jpg";
 import { Link } from "react-router";
 import { useLogoutMutation } from "@/services/AuthService";
 import toast from "react-hot-toast";
-import { logout } from "@/slices/authSlice";
+import useAuth from "@/hooks/useAuth";
 
 const NavAvatar = () => {
-    const dispatch = useDispatch();
-    const userInfo = useSelector((state: RootState) => state.auth.userInfo);
+    const { logout, userInfo } = useAuth();
 
     const [logoutMutation] = useLogoutMutation();
 
@@ -25,7 +22,7 @@ const NavAvatar = () => {
         const toastId = toast.loading("Logging out");
         try {
             await logoutMutation({}).unwrap();
-            dispatch(logout());
+            logout();
             toast.success("Account logged out", { id: toastId });
         } catch (error) {
             console.error(error);

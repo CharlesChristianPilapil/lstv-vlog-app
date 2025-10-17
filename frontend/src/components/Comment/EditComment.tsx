@@ -25,7 +25,7 @@ const formSchema = z.object({
         .nonempty("Content is required")
         .max(1000, "Cannot exceed 1000 characters")
         .refine((val) => !/^\s*$/.test(val), {
-            message: "Content is required.",
+            message: "Content cannot contain only line breaks.",
         }),
 });
 
@@ -92,7 +92,12 @@ const EditComment = ({ content, id }: { content: string; id: number }) => {
                                 Cancel
                             </Button>
                         </DialogClose>
-                        <Button type="submit">Update</Button>
+                        <Button
+                            type="submit"
+                            disabled={!editForm.formState.isDirty}
+                        >
+                            Update
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>

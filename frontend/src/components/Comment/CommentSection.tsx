@@ -18,7 +18,7 @@ const formSchema = z.object({
         .nonempty("Content is required.")
         .max(1000, "Cannot exceed 1000 characters.")
         .refine((val) => !/^\s*$/.test(val), {
-            message: "Content is required.",
+            message: "Content cannot contain only line breaks.",
         }),
     vlogId: z.number(),
     parentId: z.number().nullable(),
@@ -63,7 +63,7 @@ const CommentSection = () => {
     if (error) return <p>Failed to load comments</p>;
 
     return (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto px-1">
             <form
                 onSubmit={postComment.handleSubmit(onSubmit)}
                 className="space-y-4"

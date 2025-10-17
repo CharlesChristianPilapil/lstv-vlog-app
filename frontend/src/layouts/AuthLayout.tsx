@@ -1,10 +1,9 @@
-import type { RootState } from "@/store";
-import { useSelector } from "react-redux";
+import useAuth from "@/hooks/useAuth";
 import { Navigate, Outlet } from "react-router";
 
 const AuthLayout = () => {
-    const user = useSelector((state: RootState) => state.auth.userInfo);
+    const { isAuthenticated } = useAuth();
 
-    return user ? <Navigate to="/home" /> : <Outlet />;
+    return isAuthenticated ? <Navigate to="/home" /> : <Outlet />;
 };
 export default AuthLayout;
